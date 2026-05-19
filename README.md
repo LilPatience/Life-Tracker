@@ -1,3 +1,5 @@
+First attempt at using full intergrated AI Coding
+
 # Life Tracker
 
 A mobile daily life tracker built with React Native (Expo). Plan your week, build habits, track goals, and earn XP rewards — all stored locally on your device, no account required.
