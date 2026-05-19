@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  Modal, TextInput, Pressable, Alert,
+  Modal, TextInput, Pressable, Alert, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { colors, spacing, radius } from '../theme';
@@ -129,15 +129,18 @@ export default function StreaksScreen() {
       </ScrollView>
 
       <Modal visible={modal} transparent animationType="slide">
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <Pressable style={styles.overlay} onPress={() => setModal(false)} />
         <View style={styles.sheet}>
           <Text style={styles.sheetTitle}>New Habit</Text>
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <TextInput
             style={styles.input}
             placeholder="Habit name..."
             placeholderTextColor={colors.subtext}
             value={name}
             onChangeText={setName}
+            returnKeyType="done"
             autoFocus
           />
           <Text style={styles.fieldLabel}>Color</Text>
@@ -157,7 +160,9 @@ export default function StreaksScreen() {
           <TouchableOpacity style={[styles.saveBtn, { backgroundColor: color }, !name.trim() && styles.saveBtnDisabled]} onPress={save} disabled={!name.trim()}>
             <Text style={styles.saveBtnText}>Create Habit</Text>
           </TouchableOpacity>
+          </ScrollView>
         </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
