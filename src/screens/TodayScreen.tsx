@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  TextInput, Modal, Pressable, Alert,
+  TextInput, Modal, Pressable, Alert, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { colors, spacing, radius } from '../theme';
@@ -107,69 +107,78 @@ export default function TodayScreen() {
       </TouchableOpacity>
 
       <Modal visible={modal} transparent animationType="slide">
-        <Pressable style={styles.overlay} onPress={() => setModal(false)} />
-        <View style={styles.sheet}>
-          <Text style={styles.sheetTitle}>Add Task</Text>
+        <KeyboardAvoidingView
+          style={{ flex: 1 }}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        >
+          <Pressable style={styles.overlay} onPress={() => setModal(false)} />
+          <View style={styles.sheet}>
+            <Text style={styles.sheetTitle}>Add Task</Text>
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              <TextInput
+                style={styles.input}
+                placeholder="Task title..."
+                placeholderTextColor={colors.subtext}
+                value={title}
+                onChangeText={setTitle}
+                returnKeyType="next"
+                autoFocus
+              />
+              <TextInput
+                style={[styles.input, styles.inputMulti]}
+                placeholder="Description (optional)..."
+                placeholderTextColor={colors.subtext}
+                value={desc}
+                onChangeText={setDesc}
+                multiline
+                blurOnSubmit
+                returnKeyType="done"
+              />
 
-          <TextInput
-            style={styles.input}
-            placeholder="Task title..."
-            placeholderTextColor={colors.subtext}
-            value={title}
-            onChangeText={setTitle}
-            autoFocus
-          />
-          <TextInput
-            style={[styles.input, styles.inputMulti]}
-            placeholder="Description (optional)..."
-            placeholderTextColor={colors.subtext}
-            value={desc}
-            onChangeText={setDesc}
-            multiline
-          />
-
-          <Text style={styles.fieldLabel}>Priority</Text>
-          <View style={styles.priorityRow}>
-            {PRIORITIES.map(p => (
-              <TouchableOpacity
-                key={p}
-                style={[styles.priorityBtn, priority === p && { backgroundColor: PRIORITY_COLOR[p] + '33', borderColor: PRIORITY_COLOR[p] }]}
-                onPress={() => setPriority(p)}
-              >
-                <Text style={[styles.priorityBtnText, priority === p && { color: PRIORITY_COLOR[p] }]}>
-                  {PRIORITY_LABEL[p]} (+{XP_PER_PRIORITY[p]}xp)
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-
-          {goals.length > 0 && (
-            <>
-              <Text style={styles.fieldLabel}>Link to Goal (optional)</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: spacing.md }}>
-                <TouchableOpacity
-                  style={[styles.goalChip, !goalId && styles.goalChipActive]}
-                  onPress={() => setGoalId(undefined)}
-                >
-                  <Text style={styles.goalChipText}>None</Text>
-                </TouchableOpacity>
-                {goals.map(g => (
+              <Text style={styles.fieldLabel}>Priority</Text>
+              <View style={styles.priorityRow}>
+                {PRIORITIES.map(p => (
                   <TouchableOpacity
-                    key={g.id}
-                    style={[styles.goalChip, goalId === g.id && styles.goalChipActive, { borderColor: g.color }]}
-                    onPress={() => setGoalId(g.id)}
+                    key={p}
+                    style={[styles.priorityBtn, priority === p && { backgroundColor: PRIORITY_COLOR[p] + '33', borderColor: PRIORITY_COLOR[p] }]}
+                    onPress={() => setPriority(p)}
                   >
-                    <Text style={styles.goalChipText}>{g.icon} {g.title}</Text>
+                    <Text style={[styles.priorityBtnText, priority === p && { color: PRIORITY_COLOR[p] }]}>
+                      {PRIORITY_LABEL[p]} (+{XP_PER_PRIORITY[p]}xp)
+                    </Text>
                   </TouchableOpacity>
                 ))}
-              </ScrollView>
-            </>
-          )}
+              </View>
 
-          <TouchableOpacity style={[styles.saveBtn, !title.trim() && styles.saveBtnDisabled]} onPress={save} disabled={!title.trim()}>
-            <Text style={styles.saveBtnText}>Add Task</Text>
-          </TouchableOpacity>
-        </View>
+              {goals.length > 0 && (
+                <>
+                  <Text style={styles.fieldLabel}>Link to Goal (optional)</Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: spacing.md }}>
+                    <TouchableOpacity
+                      style={[styles.goalChip, !goalId && styles.goalChipActive]}
+                      onPress={() => setGoalId(undefined)}
+                    >
+                      <Text style={styles.goalChipText}>None</Text>
+                    </TouchableOpacity>
+                    {goals.map(g => (
+                      <TouchableOpacity
+                        key={g.id}
+                        style={[styles.goalChip, goalId === g.id && styles.goalChipActive, { borderColor: g.color }]}
+                        onPress={() => setGoalId(g.id)}
+                      >
+                        <Text style={styles.goalChipText}>{g.icon} {g.title}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                </>
+              )}
+
+              <TouchableOpacity style={[styles.saveBtn, !title.trim() && styles.saveBtnDisabled]} onPress={save} disabled={!title.trim()}>
+                <Text style={styles.saveBtnText}>Add Task</Text>
+              </TouchableOpacity>
+            </ScrollView>
+          </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

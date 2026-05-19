@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, Modal, TextInput, Pressable, Alert,
+  KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { colors, spacing, radius } from '../theme';
@@ -110,6 +111,7 @@ export default function WeeklyScreen() {
       </ScrollView>
 
       <Modal visible={modal} transparent animationType="slide">
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <Pressable style={styles.overlay} onPress={() => setModal(false)} />
         <View style={styles.sheet}>
           <Text style={styles.sheetTitle}>Add to {format(selectedDay, 'EEEE, MMM d')}</Text>
@@ -154,6 +156,7 @@ export default function WeeklyScreen() {
             <Text style={styles.saveBtnText}>Add Task</Text>
           </TouchableOpacity>
         </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );

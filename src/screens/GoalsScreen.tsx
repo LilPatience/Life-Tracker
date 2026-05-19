@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  Modal, TextInput, Pressable, Alert,
+  Modal, TextInput, Pressable, Alert, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { colors, spacing, radius } from '../theme';
@@ -111,16 +111,18 @@ export default function GoalsScreen() {
       </ScrollView>
 
       <Modal visible={modal} transparent animationType="slide">
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <Pressable style={styles.overlay} onPress={() => setModal(false)} />
         <View style={styles.sheet}>
           <Text style={styles.sheetTitle}>New Goal</Text>
-
+          <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <TextInput
             style={styles.input}
             placeholder="Goal title..."
             placeholderTextColor={colors.subtext}
             value={title}
             onChangeText={setTitle}
+            returnKeyType="next"
             autoFocus
           />
           <TextInput
@@ -130,6 +132,8 @@ export default function GoalsScreen() {
             value={desc}
             onChangeText={setDesc}
             multiline
+            blurOnSubmit
+            returnKeyType="done"
           />
           <TextInput
             style={styles.input}
@@ -137,6 +141,7 @@ export default function GoalsScreen() {
             placeholderTextColor={colors.subtext}
             value={targetDate}
             onChangeText={setTargetDate}
+            returnKeyType="done"
           />
 
           <Text style={styles.fieldLabel}>Color</Text>
@@ -166,7 +171,9 @@ export default function GoalsScreen() {
           <TouchableOpacity style={[styles.saveBtn, { backgroundColor: color }, !title.trim() && styles.saveBtnDisabled]} onPress={save} disabled={!title.trim()}>
             <Text style={styles.saveBtnText}>Create Goal</Text>
           </TouchableOpacity>
+          </ScrollView>
         </View>
+        </KeyboardAvoidingView>
       </Modal>
     </View>
   );
